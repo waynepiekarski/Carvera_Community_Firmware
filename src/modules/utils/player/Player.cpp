@@ -2740,7 +2740,10 @@ void Player::download_command( string parameters, StreamOutput *stream )
                         stream->puts((char *)xbuff, bufsz + 5 + is_stx + (crc ? 1:0));
                         resend = false;
                     }
-                    if ((c = inbyte(stream, TIMEOUT_MS)) >= 0 ) {
+                    // Wait up to 500 ms for the reply, returning as soon as it arrives.
+                    // A 10 ms wait never sees the ACK over WiFi, and the 500 ms sleep
+                    // that followed capped downloads at one 8 KB packet per ~0.5 s.
+                    if ((c = inbyte(stream, 500)) >= 0 ) {
                         retry = 0;
                         switch (c) {
                         case ACK:
@@ -2759,10 +2762,6 @@ void Player::download_command( string parameters, StreamOutput *stream )
                         default:
                             break;
                         }
-                    }
-                    else
-                    {
-                        safe_delay_ms(500);
                     }
 
                 }
